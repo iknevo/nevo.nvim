@@ -1,0 +1,136 @@
+*nevo.txt*  The NEVO VS Code theme for Neovim
+
+==============================================================================
+CONTENTS                                                       *nevo-contents*
+
+  1. Introduction ............................................ |nevo-intro|
+  2. Setup ................................................... |nevo-setup|
+  3. Options ................................................. |nevo-options|
+  4. Overrides ............................................... |nevo-overrides|
+  5. Lualine ................................................. |nevo-lualine|
+  6. Plugins ................................................. |nevo-plugins|
+
+==============================================================================
+1. INTRODUCTION                                                   *nevo-intro*
+
+NEVO is a dark theme with a deep teal-black background, teal keywords, orange
+declarations, sand variables and green strings. This is a port of the NEVO
+VS Code theme that reproduces the colors VS Code renders: every syntax color
+comes from the same TextMate rules VS Code uses.
+
+Requires Neovim 0.10+. 'termguicolors' is set automatically.
+
+==============================================================================
+2. SETUP                                                          *nevo-setup*
+
+>lua
+    require("nevo").setup({}) -- optional
+    vim.cmd.colorscheme("nevo")
+<
+                                                                *nevo.setup()*
+require("nevo").setup({opts})
+    Store options. Call it before |:colorscheme|. Calling it is optional.
+
+                                                                 *nevo.load()*
+require("nevo").load({opts})
+    Apply the colorscheme. `:colorscheme nevo` calls this. {opts} are merged
+    over the options from |nevo.setup()| for this call only.
+
+==============================================================================
+3. OPTIONS                                                      *nevo-options*
+
+Defaults: >lua
+    require("nevo").setup({
+      transparent = false,
+      terminal_colors = true,
+      dim_inactive = false,
+      styles = { comments = {}, keywords = {}, functions = {}, variables = {} },
+      plugins = { all = true },
+      on_colors = function(colors) end,
+      on_highlights = function(highlights, colors) end,
+    })
+<
+                                                    *nevo-option-transparent*
+transparent ~
+    Remove the background from the editor, floats, popup menus, sidebars,
+    statusline, tabline and the plugin windows built on them.
+
+                                                *nevo-option-terminal_colors*
+terminal_colors ~
+    Set |g:terminal_color_0| .. `g:terminal_color_15` from NEVO's terminal
+    palette.
+
+                                                   *nevo-option-dim_inactive*
+dim_inactive ~
+    Use a darker background for inactive windows. Ignored when transparent.
+
+                                                         *nevo-option-styles*
+styles ~
+    Highlight attributes added on top of NEVO's own font styles, per
+    category. Example: `comments = { italic = false }`.
+
+                                                        *nevo-option-plugins*
+plugins ~
+    Plugin integrations to enable. `all = false` disables every plugin not
+    set to true. See |nevo-plugins| for the names.
+
+==============================================================================
+4. OVERRIDES                                                  *nevo-overrides*
+
+                                                      *nevo-option-on_colors*
+on_colors({colors}) ~
+    Called with the palette before highlight groups are built. UI colors are
+    flat keys (`bg`, `fg`, `accent`, `border`, `bg_visual`, `error`, ...).
+    Syntax colors are roles in `colors.syntax` (`keyword`, `string`, `func`,
+    `type`, `keyword_declaration`, ...). See `lua/nevo/palette.lua` for the
+    full list; each role notes the TextMate scope it reproduces. >lua
+    on_colors = function(c)
+      c.border = "#6e6a86"
+      c.syntax.comment.italic = false
+    end
+<
+                                                  *nevo-option-on_highlights*
+on_highlights({highlights}, {colors}) ~
+    Called with the final table of highlight groups. Change, add or remove
+    entries. A string value makes a link. >lua
+    on_highlights = function(hl, c)
+      hl.CursorLineNr = { fg = c.cursor, bold = true }
+      hl.WinSeparator = "FloatBorder"
+    end
+<
+Unknown color keys and syntax roles raise an error.
+
+==============================================================================
+5. LUALINE                                                      *nevo-lualine*
+
+>lua
+    require("lualine").setup({ options = { theme = "nevo" } })
+<
+`theme = "auto"` works too. Sections b and c follow |nevo-option-transparent|.
+
+==============================================================================
+6. PLUGINS                                                      *nevo-plugins*
+
+Names for |nevo-option-plugins|:
+
+  blink            blink.cmp, blink.indent
+  snacks           snacks.nvim
+  noice            noice.nvim
+  gitsigns         gitsigns.nvim
+  git_conflict     git-conflict.nvim
+  which_key        which-key.nvim
+  flash            flash.nvim
+  trouble          trouble.nvim
+  mini             mini.icons, mini.hipatterns
+  render_markdown  render-markdown.nvim
+  hydra            hydra.nvim, multicursors.nvim
+  biscuits         nvim-biscuits
+  lazy             lazy.nvim
+  mason            mason.nvim
+
+nevo.nvim also ships treesitter query extensions (`queries/ecma`,
+`queries/lua`). They add `@keyword.declaration` (const/let/var),
+`@operator.arrow` (=>) and `@keyword.local` (Lua local), which fall back to
+the standard groups under other colorschemes.
+
+ vim:tw=78:ts=8:ft=help:norl:
